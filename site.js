@@ -51,3 +51,34 @@ if(output){
   fields.forEach(input=>input.oninput=calculate)
   calculate()
 }
+
+const showcase=document.querySelector('.showcase')
+if(showcase){
+  const slides=[...showcase.querySelectorAll('.slide')]
+  const controls=showcase.querySelector('.switcher')
+  const choices=[...controls.querySelectorAll('[aria-controls]')]
+  const pause=controls.querySelector('.pause')
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let active=0,playing=!reduced.matches,timer
+  function show(index){
+    active=index
+    slides.forEach((slide,i)=>{
+      slide.inert=i!==active
+      choices[i].setAttribute('aria-pressed',String(i===active))
+    })
+  }
+  function playback(enabled){
+    playing=enabled
+    clearInterval(timer)
+    pause.textContent=playing?'Ⅱ':'▶'
+    pause.setAttribute('aria-label',playing?'إيقاف العرض التلقائي':'تشغيل العرض التلقائي')
+    if(playing&&!document.hidden) timer=setInterval(()=>show((active+1)%slides.length),8500)
+  }
+  choices.forEach((btn,index)=>btn.onclick=()=>{playback(false);show(index)})
+  pause.onclick=()=>playback(!playing)
+  showcase.querySelector('.slides').addEventListener('focusin',()=>playback(false))
+  document.addEventListener('visibilitychange',()=>playback(playing))
+  reduced.addEventListener('change',()=>playback(false))
+  playback(playing)
+  controls.hidden=false
+}
