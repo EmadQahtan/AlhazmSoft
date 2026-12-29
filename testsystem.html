@@ -36,7 +36,18 @@
     if (demo && window.top === window.self) {
       const frame = document.createElement('iframe')
       frame.title = 'تسجيل الدخول إلى الحزم سوفت'
-      frame.src = demo
+      const refreshing = demo === 'https://demo.alhazmsoft.com/' &&
+        performance.getEntriesByType('navigation')[0]?.type === 'reload'
+      if (refreshing) {
+        const origin = new URL(demo).origin
+        const resume = event => {
+          if (event.origin !== origin || event.source !== frame.contentWindow || event.data !== 'trial:ready') return
+          window.removeEventListener('message', resume)
+          frame.contentWindow.postMessage('trial:reload', origin)
+        }
+        window.addEventListener('message', resume)
+      }
+      frame.src = refreshing ? demo + 'trial-refresh' : demo
       const probe = new Image()
       const fail = () => {
         document.querySelector('#status').textContent = 'تعذّر الاتصال بالنظام حاليًا. حاول مرة أخرى بعد قليل.'
